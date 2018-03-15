@@ -52,6 +52,28 @@ Geth is the Go language implementation of the Ethereum command line interface.
 #### Start RPC and enable "eth" object
 `console> admin.startRPC("localhost", 8545, "eth”)`
 
+### Compile and deploy contract using geth
+`> echo "var tokenOutput=`solc --optimize --combined-json abi,bin,interface contracts/token.sol`" > contracts/token.js`
+
+`console> loadScript('contracts/token.js')`
+
+`console> var tokenContractAbi = tokenOutput.contracts['contracts/token.sol:token'].abi`
+
+`console> var tokenContract = eth.contract(JSON.parse(tokenContractAbi))`
+
+`console> var tokenBinCode = "0x" + tokenOutput.contracts['contracts/token.sol:token'].bin`
+
+`console> miner.start(1)`
+
+`console> personal.unlockAccount(eth.accounts[0])`
+
+`console> var deployTransactionObject = { from: eth.accounts[0], data: tokenBinCode, gas: 1000000 };`
+
+`console> var token = tokenContract.new(10000, deployTransactionObject)`
+
+`console> eth.getTransactionReceipt(token.transactionHash);`
+
+
 ### Geth JSON-RPC APIs
 
 #### list accounts
